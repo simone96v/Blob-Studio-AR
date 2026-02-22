@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Showcase SaaS — Dashboard</title>
+    <meta name="description" content="Manage and publish your immersive 3D AR experiences from a single dashboard." />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+                },
+            },
+        };
+    </script>
+
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+
+    <style>
+        /* ═══════════════════════════════════════════
+       DESIGN TOKENS — CSS Custom Properties
+       One source of truth for both themes.
+    ═══════════════════════════════════════════ */
+        :root {
+            /* Brand */
+            --brand: #6366f1;
+            --brand-hover: #4f46e5;
+            --brand-soft: #818cf8;
+            --brand-glow: rgba(99, 102, 241, 0.25);
+
+            /* Surfaces */
+            --bg-page: #0f172a;
+            --bg-nav: rgba(15, 23, 42, 0.85);
+            --bg-card: #1e293b;
+            --bg-thumb: #0f172a;
+            --bg-icon-hover: #334155;
+            --bg-icon-del: rgba(127, 29, 29, 0.6);
+
+            /* Borders */
+            --border-nav: rgba(255, 255, 255, 0.07);
+            --border-card: rgba(255, 255, 255, 0.07);
+            --border-toggle: rgba(255, 255, 255, 0.12);
+
+            /* Text */
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --text-icon: #64748b;
+            --text-icon-del: #f87171;
+
+            /* Shadows */
+            --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5), 0 8px 32px rgba(0, 0, 0, 0.35);
+            --shadow-glow: 0 0 0 1px var(--brand), 0 8px 32px var(--brand-glow);
+
+            /* Thumb mesh colours */
+            --mesh-a: rgba(99, 102, 241, 0.15);
+            --mesh-b: rgba(168, 85, 247, 0.08);
+            --mesh-line: rgba(255, 255, 255, 0.05);
+
+            /* Toggle sizing */
+            --toggle-bg: rgba(255, 255, 255, 0.06);
+        }
+
+        /* ── Light theme overrides ── */
+        html:not(.dark) {
+            --bg-page: #f8fafc;
+            --bg-nav: rgba(255, 255, 255, 0.88);
+            --bg-card: #ffffff;
+            --bg-thumb: #f1f5f9;
+            --bg-icon-hover: #e2e8f0;
+            --bg-icon-del: #fee2e2;
+
+            --border-nav: rgba(0, 0, 0, 0.08);
+            --border-card: rgba(0, 0, 0, 0.08);
+            --border-toggle: rgba(0, 0, 0, 0.12);
+
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --text-icon: #64748b;
+            --text-icon-del: #dc2626;
+
+            --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.06);
+            --shadow-glow: 0 0 0 1px var(--brand), 0 8px 24px var(--brand-glow);
+
+            --mesh-a: rgba(99, 102, 241, 0.06);
+            --mesh-b: rgba(168, 85, 247, 0.04);
+            --mesh-line: rgba(0, 0, 0, 0.05);
+
+            --toggle-bg: rgba(0, 0, 0, 0.05);
+        }
+
+        /* ═══════════════════════════════════════════
+       GLOBAL RESET / BASE
+    ═══════════════════════════════════════════ */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            font-family: 'Inter', ui-sans-serif, system-ui;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            transition: background-color 200ms ease, color 200ms ease;
+        }
+
+        /* ═══════════════════════════════════════════
+       NAVBAR
+    ═══════════════════════════════════════════ */
+        .nav-bar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background-color: var(--bg-nav);
+            border-bottom: 1px solid var(--border-nav);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: background-color 200ms ease, border-color 200ms ease;
+        }
+
+        .nav-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        /* Logo */
+        .logo-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .logo-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 12px rgba(99, 102, 241, 0.45);
+            flex-shrink: 0;
+        }
+
+        .logo-text {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            transition: color 200ms ease;
+        }
+
+        .logo-text span {
+            color: var(--brand);
+        }
+
+        /* Nav right */
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+        }
+
+        /* Theme toggle */
+        .theme-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--toggle-bg);
+            border: 1px solid var(--border-toggle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+            flex-shrink: 0;
+        }
+
+        .theme-btn:hover {
+            background: var(--bg-icon-hover);
+            border-color: var(--brand);
+            color: var(--brand);
+            transform: scale(1.05);
+        }
+
+        .theme-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Create button */
+        .btn-create {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 0 18px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--brand);
+            color: #fff;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 2px 12px var(--brand-glow);
+            transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+            white-space: nowrap;
+        }
+
+        .btn-create:hover {
+            background: var(--brand-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px var(--brand-glow);
+        }
+
+        .btn-create:active {
+            transform: translateY(0);
+        }
+
+        .btn-create svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+        /* Avatar */
+        .avatar-wrap {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            padding: 2px;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            cursor: pointer;
+            border: none;
+            flex-shrink: 0;
+            transition: transform 150ms ease, box-shadow 150ms ease;
+        }
+
+        .avatar-wrap:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px var(--brand-glow);
+        }
+
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            color: var(--brand-soft);
+            transition: background 200ms ease;
+        }
+
+        /* ═══════════════════════════════════════════
+       PAGE HEADER
+    ═══════════════════════════════════════════ */
+        .page-main {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 4rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            transition: color 200ms ease;
+        }
+
+        .page-subtitle {
+            margin-top: 4px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            transition: color 200ms ease;
+        }
+
+        /* ═══════════════════════════════════════════
+       STATS BAR
+    ═══════════════════════════════════════════ */
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: background 200ms ease, border-color 200ms ease, color 200ms ease;
+        }
+
+        .stat-pill .stat-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .stat-pill .stat-num {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* ═══════════════════════════════════════════
+       GRID
+    ═══════════════════════════════════════════ */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 1.25rem;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* ═══════════════════════════════════════════
+       PROJECT CARD
+    ═══════════════════════════════════════════ */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            transition: border-color 200ms ease, box-shadow 200ms ease,
+                transform 200ms ease, background 200ms ease;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            border-color: var(--brand);
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-3px);
+        }
+
+        /* Thumbnail */
+        .card-thumb {
+            position: relative;
+            height: 172px;
+            background-color: var(--bg-thumb);
+            overflow: hidden;
+            flex-shrink: 0;
+            transition: background-color 200ms ease;
+        }
+
+        /* Gradient mesh background */
+        .card-thumb::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 30%, var(--mesh-a) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 70%, var(--mesh-b) 0%, transparent 55%);
+        }
+
+        /* Subtle grid lines */
+        .card-thumb::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--mesh-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--mesh-line) 1px, transparent 1px);
+            background-size: 28px 28px;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 100%);
+        }
+
+        .thumb-icon {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .thumb-icon svg {
+            width: 52px;
+            height: 52px;
+            opacity: 0.35;
+            transition: opacity 200ms ease, transform 220ms ease;
+        }
+
+        .card:hover .thumb-icon svg {
+            opacity: 0.7;
+            transform: scale(1.08) rotate(-2deg);
+        }
+
+        /* Bottom fade to card body */
+        .thumb-fade {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: linear-gradient(to top, var(--bg-card), transparent);
+            z-index: 2;
+            transition: background 200ms ease;
+        }
+
+        /* Card body */
+        .card-body {
+            padding: 1rem 1.125rem 1.125rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            flex: 1;
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .card-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.35;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            transition: color 200ms ease;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .badge.published {
+            background: rgba(16, 185, 129, 0.12);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        .badge-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        .card-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.875rem;
+            transition: color 200ms ease;
+        }
+
+        /* Action toolbar */
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding-top: 0.625rem;
+            border-top: 1px solid var(--border-card);
+            transition: border-color 200ms ease;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-icon);
+            text-decoration: none;
+            transition: background 140ms ease, color 140ms ease, transform 140ms ease;
+        }
+
+        .action-btn svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .action-btn:hover {
+            background: var(--bg-icon-hover);
+            color: var(--text-primary);
+            transform: scale(1.1);
+        }
+
+        .action-btn.del {
+            margin-left: auto;
+        }
+
+        .action-btn.del:hover {
+            background: var(--bg-icon-del);
+            color: var(--text-icon-del);
+        }
+
+        .action-label {
+            font-size: 0.6875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            padding: 0 4px;
+            transition: color 200ms ease;
+        }
+
+        /* ═══════════════════════════════════════════
+       NEW EXPERIENCE CARD
+    ═══════════════════════════════════════════ */
+        .card-new {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 280px;
+            border-radius: 16px;
+            border: 2px dashed var(--border-card);
+            background: transparent;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text-muted);
+            gap: 10px;
+            transition: border-color 200ms ease, background 200ms ease,
+                color 200ms ease, transform 200ms ease;
+        }
+
+        .card-new:hover {
+            border-color: var(--brand);
+            background: var(--brand-glow);
+            color: var(--brand);
+            transform: translateY(-2px);
+        }
+
+        .card-new-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 200ms ease, border-color 200ms ease, transform 200ms ease;
+        }
+
+        .card-new:hover .card-new-icon {
+            background: rgba(99, 102, 241, 0.12);
+            border-color: var(--brand);
+            transform: scale(1.08);
+        }
+
+        .card-new-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .card-new-label {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .card-new-sub {
+            font-size: 0.75rem;
+            font-weight: 400;
+            margin-top: -4px;
+        }
+
+        /* ═══════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════ */
+        #toast {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            background: #1e293b;
+            color: #f1f5f9;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 220ms ease, transform 220ms ease;
+            white-space: nowrap;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #toast svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        #toast.error {
+            background: #7f1d1d;
+        }
+
+        /* ═══════════════════════════════════════════
+       UTILITY
+    ═══════════════════════════════════════════ */
+        /* ═══════════════════════════════════════════
+       MODAL
+    ═══════════════════════════════════════════ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 220ms ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 20px;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(20px) scale(0.97);
+            transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 220ms ease;
+            opacity: 0;
+        }
+
+        .modal-overlay.open .modal {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.375rem 1.5rem 0;
+        }
+
+        .modal-title {
+            font-size: 1.0625rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: var(--toggle-bg);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 140ms, color 140ms;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-icon-hover);
+            color: var(--text-primary);
+        }
+
+        .modal-close svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .modal-body {
+            padding: 1.25rem 1.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.125rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.875rem;
+        }
+
+        .field-input,
+        .field-select,
+        .field-textarea {
+            width: 100%;
+            padding: 0 14px;
+            height: 42px;
+            background: var(--bg-thumb);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 150ms, box-shadow 150ms, background 200ms;
+            appearance: none;
+        }
+
+        .field-textarea {
+            height: auto;
+            padding: 10px 14px;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .field-input::placeholder,
+        .field-textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .field-input:focus,
+        .field-select:focus,
+        .field-textarea:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px var(--brand-glow);
+        }
+
+        .field-input.error {
+            border-color: #f87171;
+        }
+
+        .field-error {
+            font-size: 0.75rem;
+            color: #f87171;
+            display: none;
+        }
+
+        .field-error.show {
+            display: block;
+        }
+
+        .field-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='%2364748b'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .accent-grid {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .accent-swatch {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 140ms, border-color 140ms, box-shadow 140ms;
+        }
+
+        .accent-swatch:hover {
+            transform: scale(1.15);
+        }
+
+        .accent-swatch.active {
+            border-color: #fff;
+            box-shadow: 0 0 0 2px var(--brand);
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--bg-thumb);
+            border: 1px solid var(--border-card);
+            transition: background 200ms, border-color 200ms;
+        }
+
+        .toggle-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .toggle-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .toggle-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .switch {
+            position: relative;
+            width: 42px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-track {
+            position: absolute;
+            inset: 0;
+            border-radius: 999px;
+            background: var(--border-toggle);
+            cursor: pointer;
+            transition: background 200ms;
+        }
+
+        .switch input:checked+.switch-track {
+            background: var(--brand);
+        }
+
+        .switch-thumb {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            pointer-events: none;
+            transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .switch input:checked~.switch-thumb {
+            transform: translateX(18px);
+        }
+
+        .modal-foot {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 0 1.5rem 1.5rem;
+        }
+
+        .btn-cancel {
+            padding: 0 18px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--toggle-bg);
+            border: 1px solid var(--border-toggle);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 140ms, color 140ms;
+        }
+
+        .btn-cancel:hover {
+            background: var(--bg-icon-hover);
+            color: var(--text-primary);
+        }
+
+        .btn-submit {
+            padding: 0 22px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--brand);
+            border: none;
+            color: #fff;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 2px 12px var(--brand-glow);
+            transition: background 140ms, transform 140ms, box-shadow 140ms;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .btn-submit:hover {
+            background: var(--brand-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-submit svg {
+            width: 14px;
+            height: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ─────────────────────────────────────────────
+       NAVBAR
+  ───────────────────────────────────────────── -->
+    <header class="nav-bar">
+        <nav class="nav-inner" aria-label="Main navigation">
+
+            <!-- Logo -->
+            <a href="dashboard.html" class="logo-link" aria-label="3D Showcase SaaS — Dashboard">
+                <div class="logo-mark" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 2L16 6V12L9 16L2 12V6L9 2Z" stroke="white" stroke-width="1.4"
+                            stroke-linejoin="round" />
+                        <path d="M9 2V16M2 6L9 10L16 6" stroke="white" stroke-width="1.4" stroke-linejoin="round" />
+                    </svg>
+                </div>
+                <span class="logo-text">3D Showcase <span>SaaS</span></span>
+            </a>
+
+            <!-- Right group -->
+            <div class="nav-right">
+
+                <!-- Theme toggle -->
+                <button id="btn-theme" class="theme-btn" onclick="toggleTheme()" aria-label="Toggle light/dark mode"
+                    title="Toggle theme">
+                    <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+                    </svg>
+                    <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+                        <circle cx="12" cy="12" r="5" />
+                        <line x1="12" y1="1" x2="12" y2="3" />
+                        <line x1="12" y1="21" x2="12" y2="23" />
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                        <line x1="1" y1="12" x2="3" y2="12" />
+                        <line x1="21" y1="12" x2="23" y2="12" />
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                    </svg>
+                </button>
+
+                <!-- Create button -->
+                <a href="editor.html" class="btn-create" id="btn-create" aria-label="Create a new 3D experience"
+                    onclick="openModal(event)">
+                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path
+                            d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
+                    </svg>
+                    Create New Experience
+                </a>
+
+                <!-- Avatar -->
+                <button class="avatar-wrap" id="btn-avatar" aria-label="User menu" title="Account">
+                    <div class="avatar-inner">JD</div>
+                </button>
+
+            </div>
+        </nav>
+    </header>
+
+
+    <!-- ─────────────────────────────────────────────
+       PAGE CONTENT
+  ───────────────────────────────────────────── -->
+    <main class="page-main">
+
+        <!-- Page header -->
+        <div class="page-header">
+            <h1 class="page-title">My Experiences</h1>
+            <p class="page-subtitle">Manage, share, and publish your 3D AR projects.</p>
+        </div>
+
+        <!-- Stats bar -->
+        <div class="stats-bar" aria-label="Project stats">
+            <div class="stat-pill">
+                <span class="stat-dot" style="background:#6366f1;"></span>
+                <span><span class="stat-num">3</span> Projects</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-dot" style="background:#10b981;"></span>
+                <span><span class="stat-num">3</span> Published</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-dot" style="background:#f59e0b;"></span>
+                <span><span class="stat-num">1,248</span> Views this month</span>
+            </div>
+        </div>
+
+        <!-- Cards section -->
+        <section aria-label="Project cards">
+            <ul class="card-grid" role="list">
+
+                <!-- ── Card 1 ── Rolex Daytona -->
+                <li>
+                    <article class="card" role="article" onclick="location.href='editor.html'">
+                        <div class="card-thumb" aria-label="3D thumbnail — Luxury Watch">
+                            <div class="thumb-icon" aria-hidden="true">
+                                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"
+                                    style="color:#6366f1;">
+                                    <path d="M32 8L56 22V42L32 56L8 42V22L32 8Z" stroke="currentColor"
+                                        stroke-width="1.8" stroke-linejoin="round" />
+                                    <path d="M32 8V56M8 22L32 36L56 22" stroke="currentColor" stroke-width="1.8"
+                                        stroke-linejoin="round" />
+                                </svg>
+                            </div>
+                            <div class="thumb-fade" aria-hidden="true"></div>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-meta">
+                                <h2 class="card-title">Luxury Watch — Rolex Daytona</h2>
+                                <span class="badge published" aria-label="Status: Published">
+                                    <span class="badge-dot" aria-hidden="true"></span>
+                                    Published
+                                </span>
+                            </div>
+                            <p class="card-date">Last edited · Feb 21, 2026</p>
+                            <div class="card-actions" role="toolbar" aria-label="Project actions">
+                                <a href="editor.html" class="action-btn" title="Edit" aria-label="Edit experience"
+                                    onclick="event.stopPropagation()">
+                                    <svg viewBox="0 0 20 20" fill="currentColor">
+                                        <path
+                                            d="M13.586 3.586a2 2 0 112.828 2.828l-8.793 8.793-3.535.707.707-3.535 8.793-8.793z" />
+                                    </svg>
+                                </a>
+                                <button class="action-btn" title="Copy link" aria-label="Copy public link"
+                                    onclick="copyLink(event)">
+                                    <svg viewBox="0 0 20 20" fill="currentColor">
+                                        <path
+                                            d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" />
+                                    </svg>
+                                </button>
+                                <span class="action-label">3D · AR</span>
+                                <button class="action-btn del" title="Delete" aria-label="Delete project"
+                                    onclick="confirmDelete(event, this)">
+                                    <svg viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd"
+                                            d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-1 7a1 1 0 012 0v4a1 1 0 11-2 0V9zm4 0a1 1 0 012 0v4a1 1 0 11-2 0V9z"
+                                            clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </li>
+
+                <!-- ── Card 2 ── Air Max -->
+                <li>
+                    <article class="card" role="article" onclick="location.href='editor.html'">
+                        <div class="card-thumb" aria-label="3D thumbnail — Sneaker">
+                            <div class="thumb-icon" aria-hidden="true">
+                                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"
+                                    style="color:#a855f7;">
+                                    <circle cx="32" cy="32" r="20" stroke="currentColor" stroke-width="1.8" />
+                                    <path d="M32 12V52M12 32H52M16.7 16.7L47.3 47.3M47.3 16.7L16.7 47.3"
+                                        stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                            <div class="thumb-fade" aria-hidden="true"></div>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-meta">
+                                <h2 class="card-title">Sneaker — Air Max Concept</h2>
+                                <span class="badge published" aria-label="Status: Published">
+                                    <span class="badge-dot" aria-hidden="true"></span>
+                                    Published
+                                </span>
+                            </div>
+                            <p class="card-date">Last edited · Feb 18, 2026</p>
+                            <div class="card-actions" role="toolbar" aria-label="Project actions">
+                                <a href="editor.html" class="action-btn" title="Edit" aria-label="Edit experience"
+                                    onclick="event.stopPropagation()">
+                                    <svg viewBox="0 0 20 20" fill="currentColor">
+                                        <path
+                                            d="M13.586 3.586a2 2 0 112.828 2.828l-8.793 8.793-3.535.707.707-3.535 8.793-8.793z" />
+                                    </svg>
+                                </a>
+                                <button class="action-btn" title="Copy link" aria-label="Copy public link"
+                                    onclick="copyLink(event)">
+                                    <svg viewBox="0 0 20 20" fill="currentColor">
+                                        <path
+                                            d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" />
+                                    </svg>
+                                </button>
+                                <span class="action-label">3D · AR</span>
+                                <button class="action-btn del" title="Delete" aria-label="Delete project"
+                                    onclick="confirmDelete(event, this)">
+                                    <svg viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd"
+                                            d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-1 7a1 1 0 012 0v4a1 1 0 11-2 0V9zm4 0a1 1 0 012 0v4a1 1 0 11-2 0V9z"
+                                            clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </li>
+
+                <!-- ── Card 3 ── Handbag -->
+                <li>
+                    <article class="card" role="article" onclick="location.href='editor.html'">
+                        <div class="card-thumb" aria-label="3D thumbnail — Handbag">
+                            <div class="thumb-icon" aria-hidden="true">
+                                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"
+                                    style="color:#38bdf8;">
+                                    <rect x="8" y="22" width="48" height="30" rx="5" stroke="currentColor"
+                                        stroke-width="1.8" />
+                                    <path d="M20 22V18a12 12 0 0124 0v4" stroke="currentColor" stroke-width="1.8"
+                                        stroke-linecap="round" />
+                                    <circle cx="32" cy="37" r="5" stroke="currentColor" stroke-width="1.8" />
+                                    <line x1="32" y1="42" x2="32" y2="46" stroke="currentColor" stroke-width="1.8"
+                                        stroke-linecap="round" />
+                                </svg>
+                            </div>
+                            <div class="thumb-fade" aria-hidden="true"></div>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-meta">
+                                <h2 class="card-title">Handbag — Leather Tote AR</h2>
+                                <span class="badge published" aria-label="Status: Published">
+                                    <span class="badge-dot" aria-hidden="true"></span>
+                                    Published
+                                </span>
+                            </div>
+                            <p class="card-date">Last edited · Feb 15, 2026</p>
+                            <div class="card-actions" role="toolbar" aria-label="Project actions">
+                                <a href="editor.html" class="action-btn" title="Edit" aria-label="Edit experience"
+                                    onclick="event.stopPropagation()">
+                                    <svg viewBox="0 0 20 20" fill="currentColor">
+                                        <path
+                                            d="M13.586 3.586a2 2 0 112.828 2.828l-8.793 8.793-3.535.707.707-3.535 8.793-8.793z" />
+                                    </svg>
+                                </a>
+                                <button class="action-btn" title="Copy link" aria-label="Copy public link"
+                                    onclick="copyLink(event)">
+                                    <svg viewBox="0 0 20 20" fill="currentColor">
+                                        <path
+                                            d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" />
+                                    </svg>
+                                </button>
+                                <span class="action-label">3D · AR</span>
+                                <button class="action-btn del" title="Delete" aria-label="Delete project"
+                                    onclick="confirmDelete(event, this)">
+                                    <svg viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd"
+                                            d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-1 7a1 1 0 012 0v4a1 1 0 11-2 0V9zm4 0a1 1 0 012 0v4a1 1 0 11-2 0V9z"
+                                            clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </li>
+
+                <!-- ── New experience card ── -->
+                <li>
+                    <a href="editor.html" class="card-new" id="btn-new-card" aria-label="Create a new 3D experience"
+                        onclick="openModal(event)">
+                        <div class="card-new-icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="currentColor">
+                                <path
+                                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
+                            </svg>
+                        </div>
+                        <span class="card-new-label">New Experience</span>
+                        <span class="card-new-sub">Start from scratch</span>
+                    </a>
+                </li>
+
+            </ul>
+        </section>
+    </main>
+
+
+    <!-- ─────────────────────────────────────────────
+       CREATE EXPERIENCE MODAL
+  ───────────────────────────────────────────── -->
+    <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title"
+        onclick="overlayClick(event)">
+        <div class="modal" id="modal">
+
+            <!-- Head -->
+            <div class="modal-head">
+                <h2 class="modal-title" id="modal-title">New Experience</h2>
+                <button class="modal-close" onclick="closeModal()" aria-label="Close dialog">
+                    <svg viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body">
+
+                <!-- Name -->
+                <div class="field">
+                    <label class="field-label" for="exp-name">Experience Name <span
+                            style="color:#f87171">*</span></label>
+                    <input id="exp-name" class="field-input" type="text" placeholder="e.g. Rolex Daytona Showcase"
+                        maxlength="60" autocomplete="off" />
+                    <span class="field-error" id="name-error">Please enter a name for your experience.</span>
+                </div>
+
+                <!-- Type + Category -->
+                <div class="field-row">
+                    <div class="field">
+                        <label class="field-label" for="exp-type">Experience Type</label>
+                        <select id="exp-type" class="field-select">
+                            <option value="3D Showcase">3D Showcase</option>
+                            <option value="AR Try-On">AR Try-On</option>
+                            <option value="360° Tour">360° Tour</option>
+                            <option value="Product Viewer">Product Viewer</option>
+                            <option value="Virtual Studio">Virtual Studio</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="exp-category">Category</label>
+                        <select id="exp-category" class="field-select">
+                            <option value="Fashion">Fashion</option>
+                            <option value="Jewelry">Jewelry</option>
+                            <option value="Footwear">Footwear</option>
+                            <option value="Furniture">Furniture</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Automotive">Automotive</option>
+                            <option value="Art">Art</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="field">
+                    <label class="field-label" for="exp-desc">Description <span
+                            style="color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+                    <textarea id="exp-desc" class="field-textarea" placeholder="Describe what this experience is about…"
+                        maxlength="200"></textarea>
+                </div>
+
+                <!-- Accent colour -->
+                <div class="field">
+                    <label class="field-label">Thumbnail Accent</label>
+                    <div class="accent-grid" id="accent-grid" role="radiogroup" aria-label="Thumbnail accent colour">
+                        <button class="accent-swatch active" style="background:#6366f1" data-color="#6366f1"
+                            aria-label="Indigo" aria-checked="true" role="radio" onclick="pickAccent(this)"></button>
+                        <button class="accent-swatch" style="background:#a855f7" data-color="#a855f7"
+                            aria-label="Purple" aria-checked="false" role="radio" onclick="pickAccent(this)"></button>
+                        <button class="accent-swatch" style="background:#38bdf8" data-color="#38bdf8" aria-label="Sky"
+                            aria-checked="false" role="radio" onclick="pickAccent(this)"></button>
+                        <button class="accent-swatch" style="background:#34d399" data-color="#34d399"
+                            aria-label="Emerald" aria-checked="false" role="radio" onclick="pickAccent(this)"></button>
+                        <button class="accent-swatch" style="background:#fb923c" data-color="#fb923c"
+                            aria-label="Orange" aria-checked="false" role="radio" onclick="pickAccent(this)"></button>
+                        <button class="accent-swatch" style="background:#f472b6" data-color="#f472b6" aria-label="Pink"
+                            aria-checked="false" role="radio" onclick="pickAccent(this)"></button>
+                        <button class="accent-swatch" style="background:#facc15" data-color="#facc15"
+                            aria-label="Yellow" aria-checked="false" role="radio" onclick="pickAccent(this)"></button>
+                        <button class="accent-swatch" style="background:#64748b" data-color="#64748b" aria-label="Slate"
+                            aria-checked="false" role="radio" onclick="pickAccent(this)"></button>
+                    </div>
+                </div>
+
+                <!-- Visibility toggle -->
+                <div class="field">
+                    <label class="field-label">Visibility</label>
+                    <div class="toggle-row">
+                        <div class="toggle-info">
+                            <span class="toggle-title">Publish immediately</span>
+                            <span class="toggle-sub">Your experience will be live and shareable right away.</span>
+                        </div>
+                        <label class="switch" aria-label="Publish immediately">
+                            <input type="checkbox" id="exp-publish" checked />
+                            <span class="switch-track"></span>
+                            <span class="switch-thumb"></span>
+                        </label>
+                    </div>
+                </div>
+
+            </div><!-- /modal-body -->
+
+            <!-- Footer -->
+            <div class="modal-foot">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn-submit" onclick="submitModal()">
+                    <svg viewBox="0 0 20 20" fill="currentColor">
+                        <path
+                            d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
+                    </svg>
+                    Create Experience
+                </button>
+            </div>
+
+        </div><!-- /modal -->
+    </div>
+
+    <!-- ─────────────────────────────────────────────
+       TOAST
+  ───────────────────────────────────────────── -->
+    <div id="toast" role="status" aria-live="polite" aria-atomic="true">
+        <svg id="toast-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd"
+                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                clip-rule="evenodd" />
+        </svg>
+        <span id="toast-msg">Done!</span>
+    </div>
+
+
+    <script>
+        /* ── Modal ── */
+        const overlay = document.getElementById('modal-overlay');
+        let selectedAccent = '#6366f1';
+
+        function openModal(e) {
+            if (e) e.preventDefault();
+            document.getElementById('exp-name').value = '';
+            document.getElementById('exp-desc').value = '';
+            document.getElementById('exp-type').value = '3D Showcase';
+            document.getElementById('exp-category').value = 'Fashion';
+            document.getElementById('exp-publish').checked = true;
+            document.querySelectorAll('.accent-swatch').forEach(s => {
+                s.classList.toggle('active', s.dataset.color === '#6366f1');
+                s.setAttribute('aria-checked', s.dataset.color === '#6366f1');
+            });
+            selectedAccent = '#6366f1';
+            document.getElementById('name-error').classList.remove('show');
+            document.getElementById('exp-name').classList.remove('error');
+            overlay.classList.add('open');
+            setTimeout(() => document.getElementById('exp-name').focus(), 50);
+            document.addEventListener('keydown', onEsc);
+        }
+        function closeModal() {
+            overlay.classList.remove('open');
+            document.removeEventListener('keydown', onEsc);
+        }
+        function overlayClick(e) { if (e.target === overlay) closeModal(); }
+        function onEsc(e) { if (e.key === 'Escape') closeModal(); }
+
+        function pickAccent(btn) {
+            document.querySelectorAll('.accent-swatch').forEach(s => {
+                s.classList.remove('active'); s.setAttribute('aria-checked', 'false');
+            });
+            btn.classList.add('active'); btn.setAttribute('aria-checked', 'true');
+            selectedAccent = btn.dataset.color;
+        }
+
+        function submitModal() {
+            const nameEl = document.getElementById('exp-name');
+            const name = nameEl.value.trim();
+            if (!name) {
+                nameEl.classList.add('error');
+                document.getElementById('name-error').classList.add('show');
+                nameEl.focus(); return;
+            }
+            nameEl.classList.remove('error');
+            document.getElementById('name-error').classList.remove('show');
+
+            const type = document.getElementById('exp-type').value;
+            const category = document.getElementById('exp-category').value;
+            const published = document.getElementById('exp-publish').checked;
+            const color = selectedAccent;
+            const now = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+            injectCard({ name, type, category, published, color, now });
+            closeModal();
+            showToast(`"${name}" created successfully!`);
+        }
+
+        /* SVG path per experience type */
+        const typeSvg = {
+            '3D Showcase': '<path d="M32 8L56 22V42L32 56L8 42V22L32 8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 8V56M8 22L32 36L56 22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+            'AR Try-On': '<circle cx="32" cy="32" r="20" stroke="currentColor" stroke-width="1.8"/><path d="M32 12V52M12 32H52M16.7 16.7L47.3 47.3M47.3 16.7L16.7 47.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+            '360° Tour': '<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="1.8"/><path d="M10 32a22 22 0 0044 0" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M32 10v44" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+            'Product Viewer': '<rect x="8" y="22" width="48" height="30" rx="5" stroke="currentColor" stroke-width="1.8"/><path d="M20 22V18a12 12 0 0124 0v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="32" cy="37" r="5" stroke="currentColor" stroke-width="1.8"/>',
+            'Virtual Studio': '<rect x="10" y="10" width="44" height="44" rx="4" stroke="currentColor" stroke-width="1.8"/><path d="M10 24h44M24 10v44" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+        };
+
+        function injectCard({ name, type, category, published, color, now }) {
+            const grid = document.querySelector('.card-grid');
+            const newCardLi = document.getElementById('btn-new-card').closest('li');
+            const svgPaths = typeSvg[type] || typeSvg['3D Showcase'];
+            const badge = published
+                ? `<span class="badge published" aria-label="Status: Published"><span class="badge-dot" aria-hidden="true"></span>Published</span>`
+                : `<span class="badge" style="background:rgba(250,204,21,.12);color:#facc15;border:1px solid rgba(250,204,21,.25);" aria-label="Status: Draft"><span class="badge-dot" aria-hidden="true" style="background:#facc15"></span>Draft</span>`;
+
+            const li = document.createElement('li');
+            li.style.opacity = '0'; li.style.transform = 'scale(0.95)';
+            li.innerHTML = `
+        <article class="card" role="article" onclick="location.href='editor.html'">
+          <div class="card-thumb" aria-label="3D thumbnail — ${name}">
+            <div class="thumb-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="color:${color}">${svgPaths}</svg>
+            </div>
+            <div class="thumb-fade" aria-hidden="true"></div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <h2 class="card-title">${escHtml(name)}</h2>
+              ${badge}
+            </div>
+            <p class="card-date">${type} · ${category} · ${now}</p>
+            <div class="card-actions" role="toolbar" aria-label="Project actions">
+              <a href="editor.html" class="action-btn" title="Edit" aria-label="Edit experience" onclick="event.stopPropagation()">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path d="M13.586 3.586a2 2 0 112.828 2.828l-8.793 8.793-3.535.707.707-3.535 8.793-8.793z"/></svg>
+              </a>
+              <button class="action-btn" title="Copy link" aria-label="Copy public link" onclick="copyLink(event)">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z"/></svg>
+              </button>
+              <span class="action-label">${type}</span>
+              <button class="action-btn del" title="Delete" aria-label="Delete project" onclick="confirmDelete(event, this)">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-1 7a1 1 0 012 0v4a1 1 0 11-2 0V9zm4 0a1 1 0 012 0v4a1 1 0 11-2 0V9z" clip-rule="evenodd"/></svg>
+              </button>
+            </div>
+          </div>
+        </article>`;
+
+            grid.insertBefore(li, newCardLi);
+            requestAnimationFrame(() => {
+                li.style.transition = 'opacity 300ms ease, transform 300ms cubic-bezier(0.34,1.56,0.64,1)';
+                li.style.opacity = '1'; li.style.transform = 'scale(1)';
+            });
+
+            /* update stat pill */
+            const pills = document.querySelectorAll('.stat-pill');
+            if (pills[0]) {
+                const n = parseInt(pills[0].querySelector('.stat-num').textContent) + 1;
+                pills[0].querySelector('.stat-num').textContent = n;
+            }
+            if (published && pills[1]) {
+                const n = parseInt(pills[1].querySelector('.stat-num').textContent) + 1;
+                pills[1].querySelector('.stat-num').textContent = n;
+            }
+        }
+
+        function escHtml(s) {
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        /* ── Theme ── */
+        function applyTheme(dark) {
+            document.documentElement.classList.toggle('dark', dark);
+            document.getElementById('icon-moon').style.display = dark ? '' : 'none';
+            document.getElementById('icon-sun').style.display = !dark ? '' : 'none';
+        }
+        function toggleTheme() {
+            const next = !document.documentElement.classList.contains('dark');
+            applyTheme(next);
+            localStorage.setItem('theme', next ? 'dark' : 'light');
+        }
+        (function () {
+            applyTheme(localStorage.getItem('theme') !== 'light');
+        })();
+
+        /* ── Toast ── */
+        let toastTimer;
+        function showToast(msg, isError = false) {
+            const el = document.getElementById('toast');
+            const txt = document.getElementById('toast-msg');
+            const ico = document.getElementById('toast-icon');
+            clearTimeout(toastTimer);
+            txt.textContent = msg;
+            el.classList.toggle('error', isError);
+            ico.innerHTML = isError
+                ? '<path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>'
+                : '<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>';
+            el.classList.add('show');
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+        }
+
+        /* ── Copy link ── */
+        function copyLink(e) {
+            if (e) e.stopPropagation();
+            const url = window.location.origin + '/view/' + Math.random().toString(36).slice(2, 9);
+            navigator.clipboard.writeText(url)
+                .then(() => showToast('Public link copied to clipboard!'))
+                .catch(() => showToast('Could not copy link.', true));
+        }
+
+        /* ── Delete ── */
+        function confirmDelete(e, btn) {
+            if (e) e.stopPropagation();
+            const li = btn.closest('li');
+            const title = li.querySelector('.card-title')?.textContent?.trim() ?? 'this project';
+            if (!confirm(`Delete "${title}"?\nThis action cannot be undone.`)) return;
+            li.style.transition = 'opacity 200ms ease, transform 200ms ease';
+            li.style.opacity = '0';
+            li.style.transform = 'scale(0.95)';
+            setTimeout(() => li.remove(), 220);
+            showToast(`"${title}" deleted.`);
+        }
+    </script>
+
+</body>
+
+</html>
